@@ -1,0 +1,17 @@
+category,method,n_pos,n_neg,ROC_AUC,AP,bin_precision,bin_recall
+arbitration,embedding,40,100,0.983,0.955,,
+arbitration,llm,40,100,0.928,0.733,0.75,0.9
+auto_renewal,embedding,40,100,0.92,0.799,,
+auto_renewal,llm,40,100,0.94,0.826,0.805,0.825
+class_action_waiver,embedding,40,100,0.969,0.926,,
+class_action_waiver,llm,40,100,0.966,0.916,1.0,0.2
+data_from_third_parties,embedding,40,100,0.899,0.76,,
+data_from_third_parties,llm,40,100,0.872,0.711,0.47,0.975
+data_transfer_on_sale,embedding,40,100,0.838,0.68,,
+data_transfer_on_sale,llm,40,100,0.899,0.835,0.75,0.75
+reduced_claim_window,embedding,40,100,0.888,0.811,,
+reduced_claim_window,llm,40,100,0.933,0.826,0.72,0.9
+third_party_sharing_nonessential,embedding,40,100,0.874,0.731,,
+third_party_sharing_nonessential,llm,40,100,0.826,0.611,0.481,0.925
+third_party_sharing_operational,embedding,40,100,0.782,0.559,,
+third_party_sharing_operational,llm,40,100,0.82,0.573,0.507,0.9

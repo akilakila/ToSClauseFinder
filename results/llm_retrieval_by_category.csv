@@ -1,0 +1,17 @@
+category,method,AP,P@1,P@3,P@5,P@10,R@1,R@3,R@5,R@10
+arbitration,embedding,0.323,0.175,0.158,0.12,0.082,0.15,0.412,0.512,0.725
+arbitration,llm,0.581,0.45,0.267,0.165,0.082,0.425,0.712,0.725,0.725
+auto_renewal,embedding,0.539,0.425,0.25,0.185,0.105,0.346,0.608,0.742,0.842
+auto_renewal,llm,0.593,0.425,0.292,0.2,0.105,0.371,0.721,0.817,0.842
+class_action_waiver,embedding,0.607,0.5,0.342,0.24,0.135,0.326,0.707,0.837,0.9
+class_action_waiver,llm,0.645,0.575,0.325,0.24,0.135,0.413,0.682,0.84,0.9
+data_from_third_parties,embedding,0.334,0.225,0.142,0.09,0.065,0.212,0.375,0.388,0.562
+data_from_third_parties,llm,0.424,0.325,0.183,0.12,0.065,0.3,0.488,0.538,0.562
+data_transfer_on_sale,embedding,0.683,0.575,0.267,0.195,0.103,0.533,0.733,0.879,0.929
+data_transfer_on_sale,llm,0.919,0.925,0.342,0.205,0.103,0.871,0.929,0.929,0.929
+reduced_claim_window,embedding,0.78,0.675,0.308,0.2,0.105,0.646,0.854,0.917,0.967
+reduced_claim_window,llm,0.933,0.9,0.35,0.21,0.105,0.858,0.967,0.967,0.967
+third_party_sharing_nonessential,embedding,0.244,0.125,0.117,0.095,0.065,0.096,0.267,0.379,0.496
+third_party_sharing_nonessential,llm,0.265,0.15,0.133,0.115,0.065,0.121,0.283,0.433,0.496
+third_party_sharing_operational,embedding,0.362,0.275,0.167,0.105,0.073,0.242,0.438,0.446,0.575
+third_party_sharing_operational,llm,0.393,0.3,0.192,0.135,0.073,0.258,0.454,0.542,0.575

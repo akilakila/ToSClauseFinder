@@ -1,0 +1,17 @@
+pandas>=2.0
+numpy
+pyarrow
+rank_bm25
+sentence-transformers
+scikit-learn
+beautifulsoup4
+lxml
+tqdm
+matplotlib
+streamlit
+transformers
+accelerate
+fastapi
+uvicorn[standard]
+python-multipart
+boto3

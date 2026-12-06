@@ -1,0 +1,5 @@
+#cf-top { position: sticky; top: 0; z-index: 1002; }
+.cf-stack { display: flex; flex-direction: column; gap: 20px; }
+.cf-hit { border-left: 3px solid #0972d3; padding-left: 12px; }
+.cf-mark { background: #fbd332; color: inherit; border-radius: 2px; padding: 0 1px; }
+.awsui-dark-mode .cf-mark { background: #8a6a00; }

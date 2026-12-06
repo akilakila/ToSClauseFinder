@@ -1,0 +1,50 @@
+W1126 19:14:47.834000 79934 .venv/lib/python3.13/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+building BM25 index ...
+encoding passages (cached after first run) ...
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10492.89it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+loading LDA model ...
+arbitration: 110 annotated docs, 998 labelled docs, regex=yes
+class_action_waiver: 94 annotated docs, 998 labelled docs, regex=yes
+auto_renewal: 57 annotated docs, 1175 labelled docs, regex=yes
+reduced_claim_window: 52 annotated docs, 1202 labelled docs, regex=yes
+third_party_sharing_operational: 192 annotated docs, 855 labelled docs, regex=no
+third_party_sharing_nonessential: 94 annotated docs, 1072 labelled docs, regex=no
+data_from_third_parties: 126 annotated docs, 964 labelled docs, regex=yes
+data_transfer_on_sale: 147 annotated docs, 908 labelled docs, regex=yes
+
+== Within-document retrieval, macro-averaged over categories ==
+                      MAP    P@1    P@3    P@5   P@10    R@1    R@3    R@5   R@10
+method    phrasing                                                               
+bm25      keywords  0.540  0.461  0.230  0.159  0.090  0.406  0.584  0.662  0.732
+          question  0.385  0.298  0.169  0.120  0.073  0.257  0.420  0.494  0.590
+          title     0.403  0.324  0.172  0.124  0.073  0.278  0.436  0.518  0.603
+embedding keywords  0.549  0.452  0.237  0.165  0.096  0.398  0.601  0.687  0.791
+          question  0.476  0.367  0.210  0.150  0.090  0.319  0.530  0.623  0.736
+          title     0.422  0.309  0.183  0.135  0.085  0.266  0.459  0.566  0.696
+lda       keywords  0.592  0.520  0.246  0.170  0.097  0.463  0.625  0.702  0.782
+          question  0.430  0.324  0.188  0.137  0.083  0.280  0.467  0.560  0.668
+          title     0.415  0.326  0.182  0.128  0.078  0.277  0.451  0.522  0.631
+ql        keywords  0.549  0.477  0.231  0.159  0.090  0.424  0.591  0.662  0.731
+          question  0.369  0.278  0.166  0.119  0.072  0.237  0.410  0.481  0.582
+          title     0.395  0.321  0.168  0.122  0.073  0.276  0.424  0.508  0.594
+random    -         0.058  0.017  0.017  0.017  0.015  0.012  0.040  0.070  0.116
+regex     -         0.580  0.518  0.249  0.157  0.081  0.472  0.651  0.677  0.697
+
+== Clause detection (mean over categories) ==
+                    ROC_AUC     AP
+method    phrasing                
+bm25      keywords    0.885  0.508
+          question    0.827  0.412
+          title       0.820  0.388
+embedding keywords    0.902  0.522
+          question    0.880  0.505
+          title       0.866  0.452
+lda       keywords    0.899  0.544
+          question    0.866  0.461
+          title       0.836  0.423
+ql        keywords    0.884  0.516
+          question    0.818  0.406
+          title       0.813  0.386
+random    -           0.667  0.180
+regex     -           0.890  0.462
