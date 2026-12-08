@@ -151,17 +151,92 @@ Observations:
    is higher by chance, and documents with these clauses tend to be long Terms of Service.
 7. **Annotations are incomplete.** ToS;DR usually quotes one passage per point, often a summary line.
    On TikTok's terms, BM25 and embeddings rank the full arbitration section first and the annotated summary
-   7th and 10th; the LLM moves it to 3rd. Measured precision understates real precision.
+   7th and 10th; the LLM moves it to 3rd. Measured precision understates real precision, by roughly
+   a factor of two on the top-5 sample (see [Manual inspection](#manual-inspection-of-missing-annotations)).
 
-## Manual inspection (to do)
+## Manual inspection of missing annotations
 
-`results/manual_inspection.csv` has the top-5 passages from each method for 5 sampled annotated
-documents per category (445 rows). 75 are pre-marked relevant from ToS;DR; **370 need a 1/0 judgment** in
-`manual_relevant`. Then:
+ToS;DR reviewers quote one passage per point, so a retrieved passage with no quote is counted as wrong
+even when it states the clause. To measure how much that matters, we checked the top results by hand.
+
+**Method.** `inspect_sample export` takes 5 annotated documents per category (8 categories, 40 documents,
+seed 7) and writes each method's top-5 passages to `results/manual_inspection.csv` (445 rows; user-question
+phrasing, the script default). 75 rows are already labeled relevant by ToS;DR. The other 370 were judged
+1 or 0 in `manual_relevant`, and `inspect_sample score` compares precision with the original and corrected labels:
 ```bash
 .venv/bin/python -m clausefinder.inspect_sample score results/manual_inspection.csv
 ```
-reports precision with original vs corrected labels and how many relevant passages the annotations missed.
+
+**Rubric.** A passage is relevant (1) if it states the practice from the category's ToS;DR case in that
+document, so a user searching the topic would want to see it. Headings, procedural detail and passages that only
+mention a related topic are 0.
+
+| Category | Counts as relevant |
+|---|---|
+| arbitration | Disputes must go to binding arbitration, or court/jury trial is waived. Hearing location, rules and fees are 0. |
+| class_action_waiver | Claims limited to an individual basis, or class/representative actions barred. |
+| auto_renewal | A paid subscription renews or a card is billed on a recurring basis. Text-alert auto-renewal is 0. |
+| reduced_claim_window | A deadline for bringing claims. |
+| third_party_sharing_operational | Data goes to service providers or processors that help run the service. |
+| third_party_sharing_nonessential | Data goes to advertisers, ad networks or business partners. |
+| data_from_third_parties | The company collects information about you from other sources. |
+| data_transfer_on_sale | Data may be transferred in a merger, acquisition or bankruptcy. |
+
+**Results.** Precision of the top-5 passages (the regex returns only its matches, so it has fewer rows):
+
+| Method | Rows | P (ToS;DR labels) | P (corrected) | Change |
+|---|---|---|---|---|
+| bm25 | 200 | 0.105 | 0.250 | 2.4x |
+| embedding | 200 | 0.155 | 0.320 | 2.1x |
+| regex | 45 | 0.511 | 0.867 | 1.7x |
+
+Of the 313 distinct unannotated passages judged, **53 (17%) were relevant**. By category:
+
+| Category | Unannotated judged | Relevant | Share |
+|---|---|---|---|
+| third_party_sharing_nonessential | 43 | 13 | 30% |
+| class_action_waiver | 38 | 11 | 29% |
+| third_party_sharing_operational | 42 | 11 | 26% |
+| data_from_third_parties | 45 | 11 | 24% |
+| auto_renewal | 34 | 3 | 9% |
+| arbitration | 33 | 2 | 6% |
+| data_transfer_on_sale | 39 | 2 | 5% |
+| reduced_claim_window | 39 | 0 | 0% |
+
+**Analysis.**
+
+1. **Measured precision understates real precision.** Correcting the labels raises every method's precision by
+   1.7x to 2.4x, so absolute precision numbers in this README are lower bounds. Embeddings gain slightly less
+   than BM25's relative gain but more in absolute terms (+0.165 vs +0.145), and the method ordering
+   (regex > embedding > bm25) does not change. Per-category comparisons do shift: BM25 and embedding tie on class action waiver before correction (0.20 each) and BM25 leads after (0.56 vs 0.32), because BM25 retrieves more of the unlabeled restatements.
+2. **Missing labels are concentrated where the clause is described in many places.** Third-party sharing, class
+   action waiver and data from third parties lose 24% to 30% of their judged passages. Policies restate the same
+   waiver in a heading, a summary and an enforceability section, and ToS;DR quotes only one. Arbitration, auto
+   renewal, data transfer on sale and reduced claim window lose 0% to 9%: they usually have one distinctive stock sentence that
+   reviewers quote. This matches the observation above that the sharing categories look hard for every method
+   (MAP 0.23 to 0.39): part of that difficulty is missing labels, not only retrieval error.
+3. **Class action waiver shows the largest single effect for BM25** (precision 0.20 to 0.56). BM25 returns the
+   adjacent passages that restate the waiver or announce it in a heading, and all of them are correct.
+4. **The regex baseline benefits less in relative terms but is not directly comparable.** It returns only passages
+   that match its pattern (45 rows, 2 to 17 per category), so its precision measures the passages it returns and says
+   nothing about recall.
+
+**Sensitivity.** 18 of the 53 relevant calls were borderline (mostly passages about storing data on hosting
+providers, ad-network data collection and information exchange for fraud protection). If all 18 are set to
+not relevant, 38 relevant passages are missing and corrected precision becomes 0.210 (bm25), 0.280 (embedding)
+and 0.822 (regex): still 1.6x to 2.0x the original, with the same ordering.
+
+**Caveats.**
+- The labels come from a single pass by one judge, using the rubric above. There was no second annotator,
+  so there is no agreement score. A teammate spot-check of a subset would add one.
+- The sample is small. There are 25 rows per method and category, so one row moves a cell by 4 points, and the
+  per-category rows describe a pattern rather than precise rates.
+- Only top-5 passages from three methods were judged. The 17% is the share of retrieved, unannotated passages
+  that were relevant, not the share of all unannotated passages in the corpus (which would be far lower).
+- The sample uses the user-question phrasing, where BM25 is weakest (0.44 MAP vs 0.62 with keywords), so the
+  BM25 vs embedding gap here is not the best case for BM25.
+- Some sampled documents are in French or Spanish and were judged from the text.
+- The LDA, QL and LLM methods were not part of the inspection.
 
 ## Layout
 
@@ -187,7 +262,9 @@ results/            per_query.csv, retrieval_*.csv, detection.csv, doc_scores.pa
 
 ## Limitations
 
-- Labels come from one reviewer pass; absence of a point is treated as absence of the clause.
+- Labels come from one reviewer pass; absence of a point is treated as absence of the clause. The manual
+  inspection shows ToS;DR misses relevant passages (17% of judged unannotated top-5 results), so reported
+  retrieval precision is a lower bound; the inspection itself is a single-judge pass on 40 documents.
 - Documents are 2023 crawls; quotes on older text versions fail to align (1 to 5%).
 - One embedding model and one small LLM (1.5B), no fine-tuning; LLM results are on a 40-doc-per-category sample.
 - LDA hyperparameters were fixed, not tuned; a lambda/mu sweep on a held-out split is a fair next step.
