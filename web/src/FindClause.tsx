@@ -124,22 +124,26 @@ export default function FindClause({ meta, doc, onError }: Props) {
                   ) : r.hits.length === 0 ? (
                     <StatusIndicator type="info">No passage matches</StatusIndicator>
                   ) : (
-                    <SpaceBetween size="m">
-                      {r.hits.map((h, i) => (
-                        <div key={h.pidx} className="cf-hit">
-                          <SpaceBetween size="xxs">
-                            <SpaceBetween direction="horizontal" size="xs" alignItems="center">
-                              <Badge color="blue">#{i + 1}</Badge>
-                              <Box variant="small" color="text-body-secondary">passage {h.pidx}</Box>
-                              <Box variant="small" color="text-body-secondary">
-                                {m === "llm" && h.llm_judged ? `P(yes) ${h.score.toFixed(3)}` : `score ${h.score.toFixed(3)}`}
-                              </Box>
+                    <SpaceBetween size="s">
+                      {r.hits.map((h, i) => {
+                        const top = Math.max(...r.hits.map((x) => x.score), 1e-9);
+                        const pct = Math.max(4, Math.min(100, (h.score / top) * 100));
+                        return (
+                          <div key={h.pidx} className={`cf-hit${h.annotated ? " cf-hit--annotated" : ""}`}>
+                            <div className="cf-hit-head">
+                              <span className="cf-rank">{i + 1}</span>
+                              <span className="cf-meta">Passage {h.pidx}</span>
+                              <span className="cf-spacer" />
                               {h.annotated && <Badge color="green">Annotated</Badge>}
-                            </SpaceBetween>
-                            <Box variant="p"><Highlight text={h.text} terms={res.terms} limit={700} /></Box>
-                          </SpaceBetween>
-                        </div>
-                      ))}
+                              <span className="cf-meta">
+                                {m === "llm" && h.llm_judged ? `P(yes) ${h.score.toFixed(2)}` : h.score.toFixed(2)}
+                              </span>
+                              {m !== "regex" && <span className="cf-meter" aria-hidden><span style={{ width: `${pct}%` }} /></span>}
+                            </div>
+                            <div className="cf-text"><Highlight text={h.text} terms={res.terms} limit={700} /></div>
+                          </div>
+                        );
+                      })}
                     </SpaceBetween>
                   )}
                 </Container>
