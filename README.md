@@ -163,6 +163,34 @@ documents per category (445 rows). 75 are pre-marked relevant from ToS;DR; **370
 ```
 reports precision with original vs corrected labels and how many relevant passages the annotations missed.
 
+## Retriever Validation
+
+`verification.py` summarizes manual relevance judgments for the sample document queries in
+`verification_config.py`. It does not run the retrievers; inspect each retriever's top-five
+passages in the UI and record one overall verdict for that query/retriever pair.
+
+From the project root, run:
+
+```bash
+.venv/bin/python verification.py
+```
+
+Edit `BASELINE_JUDGMENTS` in `verification_config.py` to record judgments:
+
+- `correct`: a useful relevant passage is ranked well.
+- `partial`: some relevant evidence is present, but weak or ranked poorly.
+- `wrong`: no useful relevant passage is returned.
+
+Every `partial` or `wrong` judgment needs a cause from `CAUSES`; when using `other`, also
+provide a note. `not_applicable` is not a valid verdict. Unfilled judgments (`None`) are
+omitted from score calculations.
+
+The script writes results under `results/verification/`: `manual_judgments.csv`,
+`retriever_summary.csv`, `retriever_performance.png` (query-by-query and mean scores), and
+`retriever_error_causes.png` (causes for partial and wrong results). If no judgments have
+been entered, it writes the judgment CSV template and prints a reminder; the charts are
+generated after at least one rating is entered.
+
 ## Layout
 
 ```
