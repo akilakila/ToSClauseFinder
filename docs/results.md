@@ -100,18 +100,18 @@ mention a related topic are 0.
 
 | Method | Rows | P (ToS;DR labels) | P (corrected) | Change |
 |---|---|---|---|---|
-| bm25 | 200 | 0.105 | 0.250 | 2.4x |
-| embedding | 200 | 0.155 | 0.320 | 2.1x |
+| bm25 | 200 | 0.105 | 0.255 | 2.4x |
+| embedding | 200 | 0.155 | 0.325 | 2.1x |
 | regex | 45 | 0.511 | 0.867 | 1.7x |
 
-Of the 313 distinct unannotated passages judged, **53 (17%) were relevant**. By category:
+Of the 313 distinct unannotated passages judged, **55 (18%) were relevant**. By category:
 
 | Category | Unannotated judged | Relevant | Share |
 |---|---|---|---|
 | third_party_sharing_nonessential | 43 | 13 | 30% |
 | class_action_waiver | 38 | 11 | 29% |
-| third_party_sharing_operational | 42 | 11 | 26% |
-| data_from_third_parties | 45 | 11 | 24% |
+| third_party_sharing_operational | 42 | 12 | 29% |
+| data_from_third_parties | 45 | 12 | 27% |
 | auto_renewal | 34 | 3 | 9% |
 | arbitration | 33 | 2 | 6% |
 | data_transfer_on_sale | 39 | 2 | 5% |
@@ -121,10 +121,10 @@ Of the 313 distinct unannotated passages judged, **53 (17%) were relevant**. By 
 
 1. **Measured precision understates real precision.** Correcting the labels raises every method's precision by
    1.7x to 2.4x, so the reported absolute precision numbers are lower bounds. Embeddings gain slightly less
-   than BM25's relative gain but more in absolute terms (+0.165 vs +0.145), and the method ordering
+   than BM25's relative gain but more in absolute terms (+0.170 vs +0.150), and the method ordering
    (regex > embedding > bm25) does not change. Per-category comparisons do shift: BM25 and embedding tie on class action waiver before correction (0.20 each) and BM25 leads after (0.56 vs 0.32), because BM25 retrieves more of the unlabeled restatements.
 2. **Missing labels are concentrated where the clause is described in many places.** Third-party sharing, class
-   action waiver and data from third parties lose 24% to 30% of their judged passages. Policies restate the same
+   action waiver and data from third parties lose 27% to 30% of their judged passages. Policies restate the same
    waiver in a heading, a summary and an enforceability section, and ToS;DR quotes only one. Arbitration, auto
    renewal, data transfer on sale and reduced claim window lose 0% to 9%: they usually have one distinctive stock sentence that
    reviewers quote. This matches the observation above that the sharing categories look hard for every method
@@ -135,14 +135,43 @@ Of the 313 distinct unannotated passages judged, **53 (17%) were relevant**. By 
    that match its pattern (45 rows, 2 to 17 per category), so its precision measures the passages it returns and says
    nothing about recall.
 
-**Sensitivity.** 18 of the 53 relevant calls were borderline (mostly passages about storing data on hosting
-providers, ad-network data collection and information exchange for fraud protection). If all 18 are set to
-not relevant, 38 relevant passages are missing and corrected precision becomes 0.210 (bm25), 0.280 (embedding)
+**Sensitivity.** 20 of the 55 relevant calls were borderline (mostly passages about storing data on hosting
+providers, ad-network data collection and information exchange for fraud protection). If all 20 are set to
+not relevant, 35 relevant passages are missing and corrected precision becomes 0.210 (bm25), 0.280 (embedding)
 and 0.822 (regex): still 1.6x to 2.0x the original, with the same ordering.
 
+### Second-judge agreement
+ 
+To make the manual labels more reliable, a second judge independently labeled a sample of the same passages
+with the same rubric, without seeing the first judge's labels. `clausefinder/agreement.py` draws 10 unannotated
+passages per category (80 total), balancing relevant and non-relevant passages so the agreement score is stable.
+ 
+| Category | n | Agreement | Kappa |
+|---|---|---|---|
+| arbitration | 10 | 90% | 0.62 |
+| auto_renewal | 10 | 100% | 1.00 |
+| class_action_waiver | 10 | 90% | 0.80 |
+| data_from_third_parties | 10 | 90% | 0.80 |
+| data_transfer_on_sale | 10 | 100% | 1.00 |
+| reduced_claim_window | 10 | 100% | n/a* |
+| third_party_sharing_nonessential | 10 | 100% | 1.00 |
+| third_party_sharing_operational | 10 | 90% | 0.80 |
+| **All** | **80** | **95%** | **0.89** |
+ 
+\*Both judges marked all 10 passages not relevant, so kappa (agreement beyond chance) is undefined.
+ 
+The two judges agreed on 76 of 80 passages (Cohen's kappa 0.89, "almost perfect"), so the labels are consistent
+across reviewers. The 4 disagreements were further reviewed and settled; the final labels add two relevant
+passages (one data_from_third_parties, one third_party_sharing_operational), which the tables above include.
+Per-category kappa rests on 10 passages each, so only the overall figure should be read as a measurement.
+ 
+```bash
+.venv/bin/python -m clausefinder.agreement score   # agreement table; disagreements in results/agreement/
+```
+
 **Caveats.**
-- The labels come from a single pass by one judge, using the rubric above. There was no second annotator,
-  so there is no agreement score. A teammate spot-check of a subset would add one.
+- The labels come from two passes using the rubric above. A first judge labeled all passages, and a second
+  judge independently labeled an 80-passage sample (95% agreement, Cohen's kappa 0.89)
 - The sample is small. There are 25 rows per method and category, so one row moves a cell by 4 points, and the
   per-category rows describe a pattern rather than precise rates.
 - Only top-5 passages from three methods were judged. The 17% is the share of retrieved, unannotated passages
