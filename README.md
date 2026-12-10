@@ -86,82 +86,10 @@ The CLI does the same for one query (bm25/embedding/regex):
 Query phrasings per category (`config.py`): the ToS;DR case **title**, a user **question**, and **keywords**.
 These were written once before running the evaluation and not tuned on results.
 
-## Results (2026-11-26)
+## Results and manual inspection
 
-LDA (lambda=0.7, mu=50, 100 topics) and the LLM prompt were set before running and not tuned on these labels.
-
-**Within-document passage retrieval**, macro-averaged over the 6 categories that have a regex
-(same set for every method):
-
-| Method / phrasing | MAP | P@1 | R@5 |
-|---|---|---|---|
-| **lda / keywords** | **0.691** | **0.626** | **0.800** |
-| ql / keywords | 0.633 | 0.561 | 0.762 |
-| bm25 / keywords | 0.620 | 0.537 | 0.755 |
-| embedding / keywords | 0.618 | 0.523 | 0.760 |
-| regex | 0.580 | 0.518 | 0.678 |
-| embedding / question | 0.534 | 0.423 | 0.695 |
-| lda / question | 0.487 | 0.383 | 0.628 |
-| bm25 / question | 0.440 | 0.356 | 0.561 |
-| ql / question | 0.421 | 0.327 | 0.542 |
-| random | 0.054 | 0.014 | 0.066 |
-
-All 8 categories: `results/retrieval_overall_macro.csv` (lda/keywords 0.592, embedding/keywords 0.549, bm25/keywords 0.540).
-
-**LLM re-ranker** (sample: 40 annotated docs per category, all 8 categories, user-question phrasing,
-LLM re-ranks the top 10 embedding passages):
-
-| Method | MAP | P@1 | R@5 |
-|---|---|---|---|
-| embedding (same sample) | 0.484 | 0.372 | 0.637 |
-| **embedding + LLM re-rank** | **0.594** | **0.506** | **0.724** |
-
-Largest gains: arbitration 0.32 to 0.58, data transfer on sale 0.68 to 0.92, reduced claim window 0.78 to 0.93.
-Third-party sharing barely moves (0.24 to 0.26, 0.36 to 0.39). R@10 is identical (0.749) because the LLM only reorders the top 10.
-
-**Clause detection** (document score = best passage score), mean over categories:
-
-| Method / phrasing | ROC-AUC | AP |
-|---|---|---|
-| embedding / keywords | **0.902** | 0.522 |
-| lda / keywords | 0.899 | **0.544** |
-| regex | 0.890 | 0.462 |
-| bm25 / keywords | 0.885 | 0.508 |
-| random | 0.667 | 0.180 |
-
-On the LLM sample (positives + 100 negatives per category): embedding 0.894 ROC-AUC, LLM 0.898. At
-P(yes) >= 0.5 the LLM detector gets precision 0.69, recall 0.80.
-
-Observations:
-
-1. **LDA smoothing is the best single first-stage method.** With the same keyword queries it beats
-   plain query likelihood (0.691 vs 0.633 MAP), so the topic term is doing real work: it rewards passages
-   about the right topic even when they miss some query words. The big wins are data transfer on sale
-   (0.68 to 0.90) and reduced claim window (0.86 to 0.93).
-2. **Wording matters more than the method for everything lexical.** BM25, QL and LDA drop 0.15 to 0.2 MAP
-   moving from keywords to a natural question. Embeddings degrade least, and the LLM re-ranker recovers
-   the most for natural questions, which is how real users ask.
-3. **An LLM helps ranking, not detection.** Re-ranking lifts MAP by 0.11 and P@1 by 0.13, but detection
-   AUC is unchanged: if the clause is in the document, embeddings already put a strong candidate near the top.
-4. **The regex is a strong baseline** where it exists, but binary: no ranking among matches and nothing
-   for categories without a pattern. As a detector it has high recall (0.81 to 1.00) and low precision (0.37 to 0.64).
-5. **Third-party sharing is hard for every method, including the LLM** (MAP 0.23 to 0.39). Policies
-   mention third parties everywhere; the categories differ by *purpose* (operational vs advertising).
-6. **Random gets ROC-AUC 0.67 on detection.** Longer documents have more passages, so their best score
-   is higher by chance, and documents with these clauses tend to be long Terms of Service.
-7. **Annotations are incomplete.** ToS;DR usually quotes one passage per point, often a summary line.
-   On TikTok's terms, BM25 and embeddings rank the full arbitration section first and the annotated summary
-   7th and 10th; the LLM moves it to 3rd. Measured precision understates real precision.
-
-## Manual inspection (to do)
-
-`results/manual_inspection.csv` has the top-5 passages from each method for 5 sampled annotated
-documents per category (445 rows). 75 are pre-marked relevant from ToS;DR; **370 need a 1/0 judgment** in
-`manual_relevant`. Then:
-```bash
-.venv/bin/python -m clausefinder.inspect_sample score results/manual_inspection.csv
-```
-reports precision with original vs corrected labels and how many relevant passages the annotations missed.
+See [results and manual inspection](docs/results.md) for retrieval and detection results, analysis, and the
+manual inspection method, rubric, findings, and caveats.
 
 ## Layout
 
@@ -187,7 +115,9 @@ results/            per_query.csv, retrieval_*.csv, detection.csv, doc_scores.pa
 
 ## Limitations
 
-- Labels come from one reviewer pass; absence of a point is treated as absence of the clause.
+- Labels come from one reviewer pass; absence of a point is treated as absence of the clause. The manual
+  inspection shows ToS;DR misses relevant passages (17% of judged unannotated top-5 results), so reported
+  retrieval precision is a lower bound; the inspection itself is a single-judge pass on 40 documents.
 - Documents are 2023 crawls; quotes on older text versions fail to align (1 to 5%).
 - One embedding model and one small LLM (1.5B), no fine-tuning; LLM results are on a 40-doc-per-category sample.
 - LDA hyperparameters were fixed, not tuned; a lambda/mu sweep on a held-out split is a fair next step.
