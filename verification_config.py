@@ -32,11 +32,11 @@ MY_QUESTIONS = [
         "query": "Does Microsoft obtain information about me from other companies?",
     },
     {
-        "id": "bing-100-nonessential-sharing",
+        "id": "bing-100-sale-transfer",
         "document_id": 100,
         "document": "Bing — Privacy Policy",
-        "category": "third_party_sharing_nonessential",
-        "query": "Does Microsoft share my information with partners to make ads more relevant?",
+        "category": "data_transfer_on_sale",
+        "query": "Could my personal data be disclosed as part of a merger or sale of assets?",
     },
     {
         "id": "tiktok-1085-third-party-info",
@@ -53,18 +53,11 @@ MY_QUESTIONS = [
         "query": "Can TikTok disclose information it collected during a merger, asset sale, or bankruptcy?",
     },
     {
-        "id": "disney-4128-nonessential-sharing",
+        "id": "disney-4128-third-party-info",
         "document_id": 4128,
         "document": "Disney+ — Privacy Policy",
-        "category": "third_party_sharing_nonessential",
-        "query": "Under what circumstances does Disney share my information with outside companies?",
-    },
-    {
-        "id": "disney-4128-operational-sharing",
-        "document_id": 4128,
-        "document": "Disney+ — Privacy Policy",
-        "category": "third_party_sharing_operational",
-        "query": "Do service providers acting for Disney receive my personal information?",
+        "category": "data_from_third_parties",
+        "query": "Does Disney collect information about my use of its apps from third-party platforms?",
     },
     {
         "id": "privacycom-8696-claim-window",
@@ -72,6 +65,13 @@ MY_QUESTIONS = [
         "document": "Privacy.com — Terms of Service",
         "category": "reduced_claim_window",
         "query": "How long do I have to bring a legal dispute?",
+    },
+    {
+        "id": "privacycom-8696-sale-transfer",
+        "document_id": 8696,
+        "document": "Privacy.com — Terms of Service",
+        "category": "data_transfer_on_sale",
+        "query": "What happens to my data if the company is acquired or goes bankrupt?",
     },
     {
         "id": "ifunny-3287-auto-renewal",
@@ -137,24 +137,24 @@ BASELINE_JUDGMENTS["bing-100-third-party-info"]["regex"].update(
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-BASELINE_JUDGMENTS["bing-100-nonessential-sharing"]["bm25"].update(
+BASELINE_JUDGMENTS["bing-100-sale-transfer"]["bm25"].update(
     verdict="partial",
     cause="false_positive",
 )
 
-BASELINE_JUDGMENTS["bing-100-nonessential-sharing"]["ql"].update(
+BASELINE_JUDGMENTS["bing-100-sale-transfer"]["ql"].update(
+    verdict="partial",
+    cause="false_positive",
+)
+
+BASELINE_JUDGMENTS["bing-100-sale-transfer"]["embedding"].update(
+    verdict="partial",
+    cause="false_positive",
+)
+
+BASELINE_JUDGMENTS["bing-100-sale-transfer"]["regex"].update(
     verdict="correct",
     cause="",
-)
-
-BASELINE_JUDGMENTS["bing-100-nonessential-sharing"]["embedding"].update(
-    verdict="wrong",
-    cause="irrelevant",
-)
-
-BASELINE_JUDGMENTS["bing-100-nonessential-sharing"]["regex"].update(
-    verdict="wrong",
-    cause="retrieval",
 )
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -203,46 +203,24 @@ BASELINE_JUDGMENTS["tiktok-1085-sale-transfer"]["regex"].update(
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-BASELINE_JUDGMENTS["disney-4128-nonessential-sharing"]["bm25"].update(
-    verdict="partial",
-    cause="irrelevant",
-)
-
-BASELINE_JUDGMENTS["disney-4128-nonessential-sharing"]["ql"].update(
+BASELINE_JUDGMENTS["disney-4128-third-party-info"]["bm25"].update(
     verdict="correct",
     cause="",
 )
 
-BASELINE_JUDGMENTS["disney-4128-nonessential-sharing"]["embedding"].update(
-    verdict="partial",
-    cause="ranking",
+BASELINE_JUDGMENTS["disney-4128-third-party-info"]["ql"].update(
+    verdict="correct",
+    cause="",
 )
 
-BASELINE_JUDGMENTS["disney-4128-nonessential-sharing"]["regex"].update(
-    verdict="wrong",
-    cause="retrieval",
+BASELINE_JUDGMENTS["disney-4128-third-party-info"]["embedding"].update(
+    verdict="correct",
+    cause="",
 )
 
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-BASELINE_JUDGMENTS["disney-4128-operational-sharing"]["bm25"].update(
-    verdict="wrong",
-    cause="retrieval",
-)
-
-BASELINE_JUDGMENTS["disney-4128-operational-sharing"]["ql"].update(
-    verdict="partial",
-    cause="irrelevant",
-)
-
-BASELINE_JUDGMENTS["disney-4128-operational-sharing"]["embedding"].update(
-    verdict="partial",
-    cause="irrelevant",
-)
-
-BASELINE_JUDGMENTS["disney-4128-operational-sharing"]["regex"].update(
-    verdict="wrong",
-    cause="retrieval",
+BASELINE_JUDGMENTS["disney-4128-third-party-info"]["regex"].update(
+    verdict="correct",
+    cause="",
 )
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -265,6 +243,28 @@ BASELINE_JUDGMENTS["privacycom-8696-claim-window"]["embedding"].update(
 BASELINE_JUDGMENTS["privacycom-8696-claim-window"]["regex"].update(
     verdict="wrong",
     cause="retrieval",
+)
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+BASELINE_JUDGMENTS["privacycom-8696-sale-transfer"]["bm25"].update(
+    verdict="partial",
+    cause="irrelevant",
+)
+
+BASELINE_JUDGMENTS["privacycom-8696-sale-transfer"]["ql"].update(
+    verdict="partial",
+    cause="irrelevant",
+)
+
+BASELINE_JUDGMENTS["privacycom-8696-sale-transfer"]["embedding"].update(
+    verdict="partial",
+    cause="irrelevant",
+)
+
+BASELINE_JUDGMENTS["privacycom-8696-sale-transfer"]["regex"].update(
+    verdict="correct",
+    cause="",
 )
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
