@@ -11,6 +11,12 @@ import ScanPage from "./ScanPage";
 import EvaluationPage from "./EvaluationPage";
 import "./app.css";
 
+const LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0972d3"/>' +
+  '<path d="M10 8h9l5 5v11a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="#fff"/>' +
+  '<path d="M12 15h8M12 19h5" stroke="#0972d3" stroke-width="2" stroke-linecap="round"/></svg>'
+);
+
 const PAGES: Record<string, { title: string; description: string }> = {
   "#/find": { title: "Find a clause", description: "Rank a policy's passages for one clause or question and compare retrieval methods side by side." },
   "#/scan": { title: "Scan all clauses", description: "Flag which of the eight target clauses a policy appears to contain." },
@@ -50,15 +56,16 @@ export default function App() {
     <>
       <div id="cf-top">
         <TopNavigation
-          identity={{ href: "#/find", title: "ClauseFinder" }}
+          identity={{ href: "#/find", title: "ClauseFinder", logo: { src: LOGO, alt: "ClauseFinder" } }}
           utilities={[
-            { type: "button", text: dark ? "Light mode" : "Dark mode", iconName: "contact", onClick: () => setDark(!dark) },
+            { type: "button", text: dark ? "Light mode" : "Dark mode", onClick: () => setDark(!dark) },
             { type: "button", text: "ToS;DR", href: "https://tosdr.org", external: true, externalIconAriaLabel: "(opens in a new tab)" },
           ]}
         />
       </div>
       <AppLayout
         headerSelector="#cf-top"
+        headerVariant="high-contrast"
         navigation={
           <SideNavigation
             header={{ href: "#/find", text: "ClauseFinder" }}
@@ -90,7 +97,7 @@ export default function App() {
           </HelpPanel>
         }
         content={
-          <ContentLayout header={<Header variant="h1" description={info.description}>{info.title}</Header>}>
+          <ContentLayout headerVariant="high-contrast" maxContentWidth={1440} header={<Header variant="h1" description={info.description}>{info.title}</Header>}>
             {!meta ? <Box textAlign="center" padding="xxl"><Spinner size="large" /></Box> : (
               page === "#/evaluation" ? <EvaluationPage /> : (
                 <div className="cf-stack">

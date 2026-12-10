@@ -1,5 +1,40 @@
 #cf-top { position: sticky; top: 0; z-index: 1002; }
 .cf-stack { display: flex; flex-direction: column; gap: 20px; }
-.cf-hit { border-left: 3px solid #0972d3; padding-left: 12px; }
-.cf-mark { background: #fbd332; color: inherit; border-radius: 2px; padding: 0 1px; }
-.awsui-dark-mode .cf-mark { background: #8a6a00; }
+
+/* Result cards */
+.cf-hit {
+  border: 1px solid #e9ebed;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fafafa;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.cf-hit:hover { border-color: #b6bec9; box-shadow: 0 1px 4px rgba(0, 7, 22, 0.08); }
+.cf-hit--annotated { border-color: #67b27a; background: #f2fcf3; }
+.cf-hit-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.cf-rank {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px; border-radius: 11px; padding: 0 6px;
+  font-size: 12px; font-weight: 700; color: #fff; background: #0972d3;
+}
+.cf-hit--annotated .cf-rank { background: #037f0c; }
+.cf-meta { font-size: 12px; color: #5f6b7a; }
+.cf-meter { width: 56px; height: 4px; border-radius: 2px; background: #e9ebed; overflow: hidden; }
+.cf-meter > span { display: block; height: 100%; background: #0972d3; border-radius: 2px; }
+.cf-spacer { flex: 1; }
+.cf-text { font-size: 14px; line-height: 1.6; color: inherit; }
+
+/* Highlighted query terms */
+.cf-mark { background: #fff1b8; color: inherit; border-radius: 3px; padding: 0 2px; box-shadow: inset 0 -2px 0 #f2b600; }
+
+/* Scan summary numbers */
+.cf-stat { font-size: 28px; font-weight: 700; line-height: 1.2; }
+
+/* Dark mode */
+.awsui-dark-mode .cf-hit { border-color: #414d5c; background: #161d26; }
+.awsui-dark-mode .cf-hit:hover { border-color: #5f6b7a; box-shadow: none; }
+.awsui-dark-mode .cf-hit--annotated { border-color: #2c8b3e; background: #0e2a17; }
+.awsui-dark-mode .cf-meta { color: #a4a4ad; }
+.awsui-dark-mode .cf-meter { background: #414d5c; }
+.awsui-dark-mode .cf-meter > span { background: #539fe5; }
+.awsui-dark-mode .cf-mark { background: #5c4a00; box-shadow: inset 0 -2px 0 #c79a00; }

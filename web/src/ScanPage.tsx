@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import {
-  Alert, Box, Button, Container, FormField, Header, Multiselect, SegmentedControl, SpaceBetween,
+  Alert, Box, Button, ColumnLayout, Container, FormField, Header, Multiselect, SegmentedControl, SpaceBetween,
   StatusIndicator, Table,
 } from "@cloudscape-design/components";
-import { api, LoadedDoc, Meta, ScanResponse } from "./api";
+import { api, LoadedDoc, Meta, ScanResponse, ScanRow } from "./api";
 
 interface Props { meta: Meta; doc: LoadedDoc | null; onError: (m: string) => void }
 
@@ -27,19 +27,26 @@ export default function ScanPage({ meta, doc, onError }: Props) {
   }
 
   const ordered = meta.methods.filter((m) => (res ? Object.keys(res.rows[0]?.methods ?? {}) : methods).includes(m.id));
+  const rows = res?.rows ?? [];
+  const votes = (r: ScanRow) => Object.values(r.methods).filter((c) => c?.found).length;
+  const voters = (r: ScanRow) => Object.values(r.methods).filter((c) => c && c.found !== null).length;
+  const flagged = rows.filter((r) => voters(r) > 0 && votes(r) * 2 >= voters(r)).length;
+  const annotated = rows.filter((r) => r.annotated).length;
+
   const columns = [
     { id: "clause", header: "Clause", cell: (r: ScanResponse["rows"][number]) => <Box fontWeight="bold">{r.label}</Box>, isRowHeader: true },
     ...ordered.map((m) => ({
-      id: m.id, header: m.label,
+      id: m.id, header: m.label, minWidth: 140,
       cell: (r: ScanResponse["rows"][number]) => {
         const c = r.methods[m.id];
         if (!c) return <StatusIndicator type="stopped">n/a</StatusIndicator>;
         const s = m.id === "regex" ? "" : ` ${c.score.toFixed(2)}`;
         if (c.found === null) return <Box>{c.score.toFixed(2)} (p{c.pidx})</Box>;
         return (
-          <StatusIndicator type={c.found ? "success" : "stopped"}>
-            {c.found ? "Found" : "Not found"}<Box variant="small" display="inline" color="text-body-secondary">{s} · p{c.pidx}</Box>
-          </StatusIndicator>
+          <div>
+            <StatusIndicator type={c.found ? "success" : "stopped"}>{c.found ? "Found" : "Not found"}</StatusIndicator>
+            <Box variant="small" color="text-body-secondary">{s.trim() ? `${s.trim()} · ` : ""}passage {c.pidx}</Box>
+          </div>
         );
       },
     })),
@@ -71,11 +78,34 @@ export default function ScanPage({ meta, doc, onError }: Props) {
         </SpaceBetween>
       </Container>
       {!doc && <Alert type="info" header="No policy loaded">Load a policy above to scan it.</Alert>}
+      {res && !busy && (
+        <Container>
+          <ColumnLayout columns={doc?.source === "corpus" ? 3 : 2} variant="text-grid">
+            <div>
+              <Box variant="awsui-key-label">Clauses flagged</Box>
+              <div className="cf-stat">{flagged} <Box variant="span" color="text-body-secondary">of {rows.length}</Box></div>
+              <Box variant="small" color="text-body-secondary">Found by at least half the methods</Box>
+            </div>
+            <div>
+              <Box variant="awsui-key-label">Methods compared</Box>
+              <div className="cf-stat">{ordered.length}</div>
+              <Box variant="small" color="text-body-secondary">{ordered.map((m) => m.label).join(", ")}</Box>
+            </div>
+            {doc?.source === "corpus" && (
+              <div>
+                <Box variant="awsui-key-label">ToS;DR annotated</Box>
+                <div className="cf-stat">{annotated} <Box variant="span" color="text-body-secondary">of {rows.length}</Box></div>
+                <Box variant="small" color="text-body-secondary">Clauses reviewers quoted in this policy</Box>
+              </div>
+            )}
+          </ColumnLayout>
+        </Container>
+      )}
       {(res || busy) && (
         <Table
           header={<Header variant="h2" counter={res ? `(${res.rows.length})` : undefined}
             description={res?.calibrated
-              ? "Found = best passage clears the threshold that maximised F1 on the ToS;DR detection evaluation (LLM: P(yes) ≥ 0.5). p# is the best passage."
+              ? "Found = best passage clears the threshold that maximised F1 on the ToS;DR detection evaluation (LLM: P(yes) ≥ 0.5). Each cell shows the best passage's score."
               : "Thresholds not calibrated; run the evaluation first."}>Clause checklist</Header>}
           loading={busy}
           loadingText="Scanning all clauses"
