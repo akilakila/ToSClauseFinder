@@ -115,9 +115,12 @@ results/            per_query.csv, retrieval_*.csv, detection.csv, doc_scores.pa
 
 ## Limitations
 
-- Labels come from one reviewer pass; absence of a point is treated as absence of the clause. The manual
-  inspection shows ToS;DR misses relevant passages (17% of judged unannotated top-5 results), so reported
+- Labels come from two reviewer pass; absence of a point is treated as absence of the clause. The manual
+  inspection shows ToS;DR misses relevant passages (18% of judged unannotated top-5 results), so reported
   retrieval precision is a lower bound; the inspection itself is a single-judge pass on 40 documents.
+- Manual relevance judgments depend on the reviewer. We addressed this with two reviewers instead of one: 
+  a second judge independently labeled an 80-passage sample and agreed with the first on 95% of passages 
+  (Cohen's kappa 0.89, see docs/results.md).
 - Documents are 2023 crawls; quotes on older text versions fail to align (1 to 5%).
 - One embedding model and one small LLM (1.5B), no fine-tuning; LLM results are on a 40-doc-per-category sample.
 - LDA hyperparameters were fixed, not tuned; a lambda/mu sweep on a held-out split is a fair next step.
